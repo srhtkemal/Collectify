@@ -1,16 +1,13 @@
 # Collectify Case Study
 
-A REST API for Collectify, a mobile app where users save things they like
-(articles, images, quotes etc) into personal collections.
+A REST API for Collectify, a mobile app where users save things they like articles, images, quotes etc. into personal collections.
 
 Stack: Node.js 20 + TypeScript + Express, packed into a single Firebase Cloud
-Function (v2). Firestore for storage, Firebase Auth for, well, auth.
+Function v2. Firestore for storage, Firebase Auth for, well, auth.
 
 ---
 
 ## How it works
-
-
 
 One HTTPS Cloud Function (`api`) wraps an Express app. The client hits it with
 a Firebase ID token, the function verifies the token, talks to Firestore, and returns JSON.
@@ -19,20 +16,17 @@ Every request runs through the same middleware chain:
 
 ![Request lifecycle](docs/request-flow.png)
 
- `requestId` sets or forwards `x-request-id`
- `authenticate` verifies the ID token, attaches `req.user`
- `rateLimiter` in-memory, keyed by user/IP
- zod validator for the route
- Then Controller => Service => Repository => Firestore
-
+`requestId` sets or forwards `x-request-id`
+`authenticate` verifies the ID token, attaches `req.user`
+`rateLimiter` in-memory, keyed by user/IP
+zod validator for the route
+Then Controller => Service => Repository => Firestore
 
 ---
 
 ## Data model
 
 Items live as a subcollection under their parent collection:
-
-
 
 ![Swagger schemas](docs/swagger.png)
 
@@ -74,7 +68,6 @@ Error codes: `VALIDATION_ERROR`, `UNAUTHENTICATED`, `INVALID_TOKEN`,
 
 ![All Endpoints](docs/all-endpoints.png)
 
-
 ---
 
 ## Running it locally
@@ -94,29 +87,17 @@ That gives you the function at
 `http://localhost:5001/collectify-papcorns/us-central1/api` and the emulator
 UI at `http://localhost:4000`.
 
-
 ![System overview](docs/starting-console.png)
 
 To get an ID token for testing, add a user via the Auth Emulator UI, then:
 
-
 ![`Getting Auth`](docs/postman.png)
-
 
 ![`Getting Auth on Emulator`](docs/postman-emulator.png)
 
 ![Sign In](docs/postman-signin.png)
 
 ![Getting Authorized](docs/getting-authorized.png)
-
-
-
-
-
-
-
-
-
 
 ```bash
 curl -X POST \
@@ -127,8 +108,7 @@ curl -X POST \
 export ID_TOKEN="<idToken from response>"
 ```
 
-
-Then we can authorize and try other endpoints. 
+Then we can authorize and try other endpoints.
 ![Creating Collection](docs/creating-collections.png)
 
 ![Creating Item](docs/creating-item.png)
@@ -141,7 +121,8 @@ Then we can authorize and try other endpoints.
 
 ## Tests
 
-Project also includes unit tests, we can run this command to test it. 
+Project also includes unit tests, we can run this command to test it.
+
 ```bash
 # unit tests no emulator needed
 
@@ -152,7 +133,7 @@ npm run test:unit
 
 ## Deploying
 
-The project has to be on the **Blaze** plan for Cloud Functions v2 (free tier
+The project has to be on the Blaze plan for Cloud Functions v2 (free tier
 still applies).
 
 ```bash
@@ -165,20 +146,15 @@ API ends up at `https://us-central1-<your-project>.cloudfunctions.net/api`.
 
 ---
 
-## Design notes
 
-- Repository + DI pattern keeps business logic separate from Firestore queries.
-- Items as subcollections → cascading delete, user-scoped queries.
-- Collection writes use transactions. 20-cap and unique-name checks are atomic.
-
-
----
 
 ## Notes
-
+- Repository + DI pattern keeps business logic separate from Firestore queries.
+- Items as subcollections, cascading delete, user-scoped queries.
+- Collection writes use transactions. 20-cap and unique-name checks are atomic.
 - Rate limiter is in-memory per instance, production would use Redis.
 - Auth emulator users are ephemeral. restart wipes them.
-- Field naming: spec shows `created_at`/`updated_at` on items but Must-Have rules require camelCase using `createdAt`/`updatedAt` everywhere.
+- Spec shows `created_at`/`updated_at` on items but Must-Have rules require camelCase using `createdAt`/`updatedAt` everywhere.
 
 ---
 
